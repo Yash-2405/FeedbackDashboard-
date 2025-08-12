@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Customer Feedback Sentiment Analysis</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #00c6ff, #0072ff);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: white;
+    }
+    .container {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 40px;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        text-align: center;
+        width: 420px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transform-style: preserve-3d;
+        transition: transform 0.3s ease;
+        position: relative;
+    }
+    .container:hover {
+        transform: rotateY(5deg) rotateX(5deg) scale(1.02);
+    }
+    h1 {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+    }
+    .drop-zone {
+        border: 2px dashed white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 10px;
+        transition: background 0.3s;
+    }
+    .drop-zone.dragover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+    input[type=file] {
+        display: none;
+    }
+    .file-name {
+        margin-bottom: 15px;
+        font-size: 0.9rem;
+        color: #f1f1f1;
+    }
+    button {
+        background: #ff8c00;
+        color: white;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    button:hover {
+        background: #ffa733;
+        transform: scale(1.05);
+    }
+    .animation {
+        height: 150px;
+        margin-bottom: 20px;
+    }
+    .loading-overlay {
+        display: none;
+        position: absolute;
+        inset: 0;
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(5px);
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+    }
+</style>
+<script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <div class="animation">
+        <lottie-player src="https://assets1.lottiefiles.com/packages/lf20_touohxv0.json" background="transparent" speed="1" loop autoplay></lottie-player>
+    </div>
+    <h1>Upload Customer Feedback CSV</h1>
+
+    <form id="uploadForm" action="/upload/" method="post" enctype="multipart/form-data">
+        <div class="drop-zone" id="dropZone">
+            <p>Drag & Drop your file here or <label for="fileInput" style="text-decoration: underline; cursor: pointer;">browse</label></p>
+            <input type="file" id="fileInput" name="file" accept=".csv">
+        </div>
+        <div class="file-name" id="fileName">No file selected</div>
+        <button type="submit">Upload & Analyze</button>
+    </form>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_usmfx6bp.json" background="transparent" speed="1" style="height:150px;" loop autoplay></lottie-player>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileNameDisplay = document.getElementById('fileName');
+    const uploadForm = document.getElementById('uploadForm');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+
+    function updateFileName() {
+        if (fileInput.files.length > 0) {
+            fileNameDisplay.textContent = fileInput.files[0].name;
+        } else {
+            fileNameDisplay.textContent = "No file selected";
+        }
+    }
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            updateFileName();
+        }
+    });
+
+    fileInput.addEventListener('change', updateFileName);
+
+    uploadForm.addEventListener('submit', (e) => {
+        if (fileInput.files.length === 0) {
+            e.preventDefault();
+            alert("Please upload a valid CSV file.");
+            return;
+        }
+        loadingOverlay.style.display = 'flex';
+    });
+</script>
+
+</body>
+</html>

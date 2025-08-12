@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+pandas
+textblob
+scikit-learn
+nltk
+jinja2
+openpyxl
+reportlab

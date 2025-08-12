@@ -1,0 +1,207 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Feedback Dashboard - Insights</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #e0e7ff, #fef9c3);
+      padding: 18px;
+      color: #111;
+      perspective: 1200px;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      animation: fadeIn 1s ease-out;
+    }
+
+    /* Card styling */
+    .card {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(15,15,15,0.1),
+                  inset 0 1px 2px rgba(255,255,255,0.4);
+      backdrop-filter: blur(12px);
+      transform-style: preserve-3d;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .topcards { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .big { font-size: 28px; font-weight: 700; color: #1f2937; }
+    .muted { color: #6b7280; }
+
+    /* Charts layout */
+    .charts { display: grid; grid-template-columns: 1fr 420px; gap: 18px; }
+    .listcols { display: flex; gap: 18px; margin-top: 18px; }
+
+    /* Keyword tags */
+    #pos_words span, #neg_words span {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: transform 0.2s ease;
+    }
+    #pos_words span { background: #d1fae5; color: #065f46; }
+    #neg_words span { background: #fee2e2; color: #991b1b; }
+    #pos_words span:hover, #neg_words span:hover { transform: scale(1.1); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { padding: 8px; text-align: left; }
+    th { background: #f3f4f6; }
+    tr:nth-child(even) { background: #f9fafb; }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="margin-bottom: 10px;">Customer Feedback Insights</h1>
+    <div class="topcards">
+      <div class="card" style="flex:0 0 220px">
+        <div class="muted">Rows Processed</div>
+        <div class="big" id="rows">-</div>
+      </div>
+      <div class="card" style="flex:0 0 220px">
+        <div class="muted">Average Rating</div>
+        <div class="big" id="avg_rating">-</div>
+      </div>
+      <div class="card" style="flex:1 1 340px">
+        <div class="muted">Top Positive Keywords</div>
+        <div id="pos_words"></div>
+      </div>
+      <div class="card" style="flex:1 1 340px">
+        <div class="muted">Top Negative Keywords</div>
+        <div id="neg_words"></div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="card">
+        <h3 class="muted">Sentiment Trend (by day)</h3>
+        <canvas id="trendChart"></canvas>
+      </div>
+      <div class="card">
+        <h3 class="muted">Sentiment by Region</h3>
+        <canvas id="regionChart"></canvas>
+      </div>
+    </div>
+
+    <div class="listcols">
+      <div class="card" style="flex:1">
+        <h3 class="muted">Sentiment by Age Group</h3>
+        <div id="age_table"></div>
+      </div>
+      <div class="card" style="flex:1">
+        <h3 class="muted">Download Processed CSV</h3>
+        <p>You can re-run locally to save processed CSV. For now, use the sample CSV download to test.</p>
+      </div>
+    </div>
+  </div>
+
+  <script id="data-json" type="application/json">
+    {{ data_json | safe }}
+  </script>
+
+  <script>
+    const payload = JSON.parse(document.getElementById('data-json').textContent || '{}');
+    document.getElementById('rows').innerText = payload.rows || '-';
+    document.getElementById('avg_rating').innerText = payload.avg_rating || '-';
+
+    // keywords
+    const pos = payload.top_positive || [];
+    const neg = payload.top_negative || [];
+    document.getElementById('pos_words').innerHTML = pos.map(w=>`<span>${w}</span>`).join('');
+    document.getElementById('neg_words').innerHTML = neg.map(w=>`<span>${w}</span>`).join('');
+
+    // Gradient for charts
+    function createGradient(ctx, color) {
+      const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+      gradient.addColorStop(0, color + "bb");
+      gradient.addColorStop(1, color + "22");
+      return gradient;
+    }
+
+    // trend chart
+    const trend = payload.trend || {};
+    const dates = Object.keys(trend);
+    const posSeries = dates.map(d => trend[d].Positive || 0);
+    const negSeries = dates.map(d => trend[d].Negative || 0);
+    const neuSeries = dates.map(d => trend[d].Neutral || 0);
+
+    const ctx = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: dates,
+        datasets: [
+          { label: 'Positive', data: posSeries, borderColor: '#10b981', backgroundColor: createGradient(ctx,'#10b981'), fill:true, tension:0.4 },
+          { label: 'Negative', data: negSeries, borderColor: '#ef4444', backgroundColor: createGradient(ctx,'#ef4444'), fill:true, tension:0.4 },
+          { label: 'Neutral', data: neuSeries, borderColor: '#f59e0b', backgroundColor: createGradient(ctx,'#f59e0b'), fill:true, tension:0.4 }
+        ]
+      },
+      options: { responsive:true, interaction:{mode:'index',intersect:false}, plugins:{legend:{labels:{boxWidth:15}}} }
+    });
+
+    // region chart
+    const region = payload.region || {};
+    const regions = Object.keys(region);
+    function safeCount(obj, key){ return (obj && obj[key])? obj[key] : 0; }
+    const posR2 = regions.map(r => safeCount(region[r],'Positive'));
+    const negR2 = regions.map(r => safeCount(region[r],'Negative'));
+    const neuR2 = regions.map(r => safeCount(region[r],'Neutral'));
+
+    const ctxR = document.getElementById('regionChart').getContext('2d');
+    new Chart(ctxR, {
+      type:'bar',
+      data:{
+        labels: regions,
+        datasets:[
+          { label:'Positive', data: posR2, backgroundColor:createGradient(ctxR,'#10b981') },
+          { label:'Negative', data: negR2, backgroundColor:createGradient(ctxR,'#ef4444') },
+          { label:'Neutral', data: neuR2, backgroundColor:createGradient(ctxR,'#f59e0b') }
+        ]
+      },
+      options:{ responsive:true, scales:{ x:{ stacked:true }, y:{ stacked:true } } }
+    });
+
+    // age group table
+    const age = payload.age || {};
+    const ageDiv = document.getElementById('age_table');
+    ageDiv.innerHTML = '<table><thead><tr><th>Age Group</th><th>Positive</th><th>Negative</th><th>Neutral</th></tr></thead><tbody>' +
+      Object.keys(age).map(ag => `<tr><td>${ag}</td><td>${age[ag].Positive||0}</td><td>${age[ag].Negative||0}</td><td>${age[ag].Neutral||0}</td></tr>`).join('') +
+      '</tbody></table>';
+
+    // 🎯 Real-time parallax 3D tilt for all cards (including charts)
+    const tiltElements = document.querySelectorAll('.card');
+    const maxTilt = 12; // degrees
+    const animationSpeed = 150; // ms
+
+    tiltElements.forEach(el => {
+      el.addEventListener('mousemove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * maxTilt;
+        const rotateY = ((x - centerX) / centerX) * -maxTilt;
+        el.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+      });
+      el.addEventListener('mouseleave', () => {
+        el.style.transition = `transform ${animationSpeed}ms ease`;
+        el.style.transform = `rotateX(0) rotateY(0) scale(1)`;
+        setTimeout(() => el.style.transition = '', animationSpeed);
+      });
+    });
+  </script>
+</body>
+</html>
