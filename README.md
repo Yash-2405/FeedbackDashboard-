@@ -77,10 +77,10 @@ It's okay, nothing special.,3,2024-08-04,Asia,18-24
 ## 📷 Screenshots
 
 ## Upload Page
-<img width="1881" height="829" alt="image" src="https://github.com/user-attachments/assets/740f2fee-0560-4346-b3f8-b123bb9294f5" />
+<img width="1881" height="829" alt="Screenshot 2025-08-12 112515" src="https://github.com/user-attachments/assets/0afa88e4-a026-4b41-9c37-4b2462264c6e" />
 
 ## DashBoard Page
-<img width="1734" height="873" alt="{FFE945E8-56F8-48FE-A5CE-A2DF185F329D}" src="https://github.com/user-attachments/assets/81f78a51-95ff-42b6-984e-85c91526ad38" />
+<img width="1734" height="873" alt="Screenshot 2025-08-12 112631" src="https://github.com/user-attachments/assets/4d7a718a-ac3a-407f-afc6-b57c7a723f14" />
 
 ---
 
